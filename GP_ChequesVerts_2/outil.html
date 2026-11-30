@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atelier Chèques Verts – outil d'aide à la décision MMPT · CCAS de Nanterre</title>
+<meta name="color-scheme" content="light dark">
+<style>
+/* ============ THÈMES ============ */
+:root{
+  /* crème papier - vert profond - terre cuite/ocre - bleu ardoise */
+  --bg:#f7f4ec;--tx:#212a22;--mut:#5c665c;
+  --card:rgba(255,255,255,.68);--bd:#e3dbc8;--bd2:#ebe5d5;
+  --ac:#2f6b4f;--acS:#22523b;--ac2:#e4efe4;
+  --ok:#22643a;--warn:#ac3a26;--up-bg:#e2f1e4;--down-bg:#f7e7e0;
+  --cv:#2f6b4f;--at:#9c6410;--de:#3d637e;--re:#5c665c;
+  --onfg:#ffffff;
+  --shadow:0 8px 28px rgba(72,60,38,.10);--shadow-s:0 2px 8px rgba(72,60,38,.08);
+  --r-lg:18px;--r-md:12px;--r-sm:12px;
+  --sp:clamp(14px,2.2vh,28px);
+}
+:root[data-theme="dark"]{
+  --bg:#161a17;--tx:#ebe8dd;--mut:#a6ac9f;
+  --card:rgba(28,33,29,.62);--bd:#353d36;--bd2:#2a322b;
+  --ac:#85c9a3;--acS:#b8e6cb;--ac2:#20372a;
+  --ok:#90d3ab;--warn:#f09a88;--up-bg:#1d3a28;--down-bg:#3c2622;
+  --cv:#85c9a3;--at:#deb072;--de:#93b7d6;--re:#a6ac9f;
+  --onfg:#0e2017;
+  --shadow:0 8px 28px rgba(0,0,0,.38);--shadow-s:0 2px 8px rgba(0,0,0,.3);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#161a17;--tx:#ebe8dd;--mut:#a6ac9f;
+    --card:rgba(28,33,29,.62);--bd:#353d36;--bd2:#2a322b;
+    --ac:#85c9a3;--acS:#b8e6cb;--ac2:#20372a;
+    --ok:#90d3ab;--warn:#f09a88;--up-bg:#1d3a28;--down-bg:#3c2622;
+    --cv:#85c9a3;--at:#deb072;--de:#93b7d6;--re:#a6ac9f;
+    --onfg:#0e2017;
+    --shadow:0 8px 28px rgba(0,0,0,.38);--shadow-s:0 2px 8px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;
+  background:var(--bg);color:var(--tx);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;
+}
+/* texture douce : halos pastel + pointillé papier, pur CSS */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(rgba(47,107,79,.05) 1px,transparent 1.3px) 0 0/24px 24px,
+    radial-gradient(58% 75% at 10% 4%,rgba(47,107,79,.13),transparent 64%),
+    radial-gradient(46% 65% at 92% 8%,rgba(156,100,16,.09),transparent 62%),
+    radial-gradient(55% 55% at 50% 114%,rgba(61,99,126,.10),transparent 62%)}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 60%,transparent);outline-offset:2px;border-radius:4px}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ============ BARRE SUPÉRIEURE ============ */
+.top{background:color-mix(in srgb,var(--card) 80%,transparent);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--bd2)}
+.top-in{max-width:1760px;margin:0 auto;width:100%;display:flex;align-items:center;gap:16px;padding:10px clamp(14px,2vw,28px)}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.logo{width:60px;height:60px;border-radius:var(--r-md);background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 78%,#0c2c1d));
+  color:var(--onfg);display:grid;place-items:center;flex:none;box-shadow:var(--shadow-s)}
+.logo svg{width:22px;height:22px}
+.logo img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.brand b{display:block;font-size:clamp(15px,1.8vh,18px);line-height:1.2;letter-spacing:.01em}
+.brand small{display:block;color:var(--mut);font-size:clamp(11.5px,1.6vh,13.5px)}
+.top-k{margin-left:auto;display:flex;gap:10px}
+.tbtn{border:1.5px solid color-mix(in srgb,var(--tx) 14%,transparent);
+  background:color-mix(in srgb,var(--card) 70%,transparent);cursor:pointer;font-weight:600;
+  font-size:clamp(13px,1.7vh,15px);padding:10px 18px;border-radius:99px;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
+.tbtn:hover{border-color:var(--ac);color:var(--acS);background:var(--ac2);transform:translateY(-1px);box-shadow:var(--shadow-s)}
+
+/* ============ SCÈNE ============ */
+.scene{max-width:1760px;margin:0 auto;width:100%;flex:1;display:flex;flex-direction:column;
+  gap:var(--sp);padding:clamp(12px,2vh,24px) clamp(14px,2vw,28px)}
+.card{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid color-mix(in srgb,var(--ac) 12%,var(--bd));
+  border-radius:var(--r-lg);box-shadow:var(--shadow)}
+
+/* ---- Héros : compteur ---- */
+.hero{display:block}
+.count{position:relative;overflow:hidden;padding:clamp(18px,3vh,36px) clamp(18px,3vw,44px)}
+.count-l{margin:0;font-size:clamp(14px,2vh,20px);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.count-l::before{content:"";display:inline-block;width:0px;height:0px;border-radius:99px;
+  background:var(--ac);margin-right:12px;vertical-align:3px}
+.cv-badge{display:inline-block;margin-left:10px;padding:4px 14px;border-radius:99px;background:var(--ac);color:var(--onfg);
+  font-size:.78em;letter-spacing:.04em;vertical-align:2px}
+.mega{margin:0;font-size:clamp(88px,24vh,250px);font-weight:800;line-height:1.02;letter-spacing:-.02em;
+  color:var(--acS);font-variant-numeric:tabular-nums;transform-origin:left center}
+.mega.bump{animation:bump .35s ease}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+/* filigrane décoratif (aria-hidden) */
+.wm{position:absolute;right:-34px;bottom:-46px;width:clamp(150px,26vh,270px);opacity:.07;
+  color:var(--ac);pointer-events:none}
+.wm svg{width:100%;height:auto;display:block}
+
+/* ---- Question d'animation + bandeau d'impact ---- */
+.talk{display:block}
+.ask{padding:clamp(12px,2.2vh,24px) clamp(14px,2vw,26px);display:flex;align-items:center;gap:16px}
+.ask svg{width:clamp(26px,4vh,36px);height:clamp(26px,4vh,36px);flex:none;color:var(--acS);opacity:.85}
+.ask p{margin:0;font-size:clamp(17px,2.5vh,26px);font-weight:600;line-height:1.35;color:var(--acS)}
+
+/* ---- Cartes modalités : vue titres, une seule ouverte à la fois ---- */
+.mods{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(12px,1.6vh,18px)}
+.mods.expanded{grid-template-columns:1fr}
+.mod.apart{grid-column:span 4;border-style:dashed;order:0}
+.mod.fmt{grid-column:span 4;order:0}
+.mods.expanded .mod{grid-column:1/-1}
+@media(max-width:1700px){.mods{grid-template-columns:repeat(4,minmax(0,1fr))}.mod.apart,.mod.fmt{grid-column:span 2}}
+@media(max-width:1400px){.mods{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}.mod.apart,.mod.fmt{grid-column:1/-1}}
+.apart-tag{display:inline-block;margin:0 0 8px;padding:2px 10px;border-radius:99px;font-size:clamp(11px,1.5vh,13px);font-weight:700;letter-spacing:.03em;color:var(--mut);background:color-mix(in srgb,var(--tx) 7%,transparent)}
+.mods.expanded .mod{display:none}
+.mods.expanded .mod.open{display:flex;width:min(1240px,100%);margin:0 auto;animation:openIn .3s ease}
+@keyframes openIn{0%{transform:translateY(10px) scale(.99);opacity:.45}100%{transform:none;opacity:1}}
+.mod{padding:clamp(12px,2vh,20px);display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px);min-width:0}
+.mod-head{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto 1fr;
+  grid-template-areas:"ico . chev" "t t t";align-items:start;gap:12px 10px;
+  text-align:left;width:100%;flex:1;background:transparent;border:0;
+  padding:8px 10px;cursor:pointer;min-height:clamp(44px,6vh,68px);border-radius:var(--r-md);
+  transition:background .18s ease}
+.mod-head .ico{grid-area:ico}.mod-head .chev{grid-area:chev;align-self:center}
+.mod-head .t{grid-area:t;display:flex;flex-direction:column;align-self:stretch}
+.mod-head .t br{display:none}
+.mod-head .t small{margin-bottom:10px}
+.mod-head .cur{margin-top:auto;align-self:flex-start}
+.mod.open .mod-head{flex:none;grid-template-rows:auto;grid-template-areas:"ico t chev";align-items:center}
+.mod.open .mod-head .t small{margin-bottom:0}
+.mod.open .mod-head .cur{margin-top:6px}
+.mod-head:hover{background:color-mix(in srgb,var(--ac2) 55%,transparent)}
+.t{flex:1;min-width:0;display:block}
+.t b{display:block;font-size:clamp(16px,2.3vh,22px);line-height:1.15}
+.t small{display:block;font-weight:400;color:var(--mut);font-size:clamp(12px,1.7vh,15px);line-height:1.3}
+.cur{display:inline-block;margin-top:6px;max-width:100%;font-weight:700;font-size:clamp(12px,1.7vh,15px);
+  color:var(--acS);background:var(--ac2);padding:4px 12px;border-radius:99px;
+  font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:break-word}
+/* Réglage de base = beige/crème ; réglage modifié = vert (par défaut) */
+.cur.base{color:var(--tx);background:color-mix(in srgb,var(--at) 16%,var(--bg))}
+.chev{flex:none;font-size:clamp(16px,2.4vh,22px);color:var(--mut);transition:transform .25s ease}
+.mod-head:hover .chev{color:var(--acS)}
+.mod.open .chev{transform:rotate(180deg)}
+.mod-body{display:flex;flex-direction:column;gap:clamp(8px,1.2vh,12px)}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mod.open .seg{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.mod.open .opt{min-height:clamp(54px,7.5vh,76px)}
+.ico{width:clamp(32px,4.8vh,42px);height:clamp(32px,4.8vh,42px);border-radius:var(--r-md);flex:none;
+  display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--acS)}
+.ico svg{width:58%;height:58%}
+.opt{min-height:clamp(48px,6.4vh,64px);padding:6px 10px;border-radius:var(--r-sm);cursor:pointer;max-width:100%;
+  border:1.5px solid var(--bd2);
+  background:color-mix(in srgb,var(--tx) 3%,transparent);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  transition:border-color .18s ease,background .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
+.opt:hover:not(.on){border-color:var(--ac);background:color-mix(in srgb,var(--ac2) 55%,transparent);
+  transform:translateY(-1px);box-shadow:var(--shadow-s)}
+.opt.on{background:var(--ac);border-color:var(--ac);color:var(--onfg);
+  box-shadow:0 4px 14px color-mix(in srgb,var(--ac) 30%,transparent)}
+.opt-l{font-size:clamp(15px,2.1vh,20px);font-weight:700;line-height:1.15}
+.ann-detail{
+  display:block;
+  font-size:.8em;
+  font-weight:400;
+  font-style:italic;
+  opacity:.85;
+  margin-top:3px;
+}
+.deg-detail{font-size:.68em}
+.opt-b{font-size:clamp(11.5px,1.6vh,15px);font-weight:600;white-space:normal;overflow-wrap:break-word;
+  max-width:100%;text-align:center;line-height:1.25;padding:1px 9px;border-radius:99px}
+.opt-b.up{color:var(--ok);background:var(--up-bg)}
+.opt-b.down{color:var(--warn);background:var(--down-bg)}
+.opt-b.eq{color:var(--mut);background:color-mix(in srgb,var(--tx) 6%,transparent)}
+.opt.on .opt-b{color:inherit;background:transparent;opacity:.9}
+.chint{margin:0;font-size:clamp(11.5px,1.55vh,14px);color:var(--mut);line-height:1.4;
+  padding-left:10px;border-left:3px solid var(--bd2)}
+
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="top-in">
+  <div class="brand">
+    <span class="logo"><img src="logo.png" alt="Logo CCAS de Nanterre"></span>
+    <div><b>Groupe-Projet Chèques Verts 2ème volet · Réflexion sur les modalités</b><small>Alliance nanterrienne pour une alimentation durable, choisie et de qualité</small></div>
+  </div>
+  <div class="top-k">
+    <button class="tbtn" id="reset" type="button">↺ Modalités de base (1er volet)</button>
+    <button class="tbtn" id="theme" aria-label="Changer de thème">Auto</button>
+  </div>
+</div></div>
+
+<main class="scene">
+  <p class="sr-only" id="live" aria-live="polite"></p>
+
+  <!-- Héros : participants financés -->
+  <section class="hero" aria-label="Résultat principal">
+    <div class="card count">
+      <p class="count-l"><span class="cv-badge">Nombre de participants estimés</span></p>
+      <p class="mega"><span id="cN" aria-hidden="true">…</span></p>
+      <div class="wm" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>
+    </div>
+  </section>
+
+  <!-- Les modalités : vue titres, une carte ouverte à la fois -->
+  <section class="mods" id="mods" aria-label="Modalités des Chèques Verts">
+    <article class="card mod" id="m-bon" style="order:6">
+      <button class="mod-head" id="h-bon" aria-expanded="false" aria-controls="b-bon" type="button">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>
+        <span class="t"><b>Bonification</b><small>Un montant supplémentaire accordé à l'achat dans un point de vente "bio".</small><br><span class="cur" id="cur-bon"></span></span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="mod-body" id="b-bon" hidden>
+        <div class="seg" id="bon" role="group" aria-label="Bonification (bonus bio)"></div>
+      </div>
+    </article>
+    <article class="card mod" id="m-dur"style="order:1">
+      <button class="mod-head" id="h-dur" aria-expanded="false" aria-controls="b-dur" type="button">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+        <span class="t"><b>Durée de détention</b><small>La période pendant laquelle l'aide financière mensuelle est perçue.</small><br><span class="cur" id="cur-dur"></span></span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="mod-body" id="b-dur" hidden>
+        <div class="seg" id="dur" role="group" aria-label="Durée de détention"></div>
+      </div>
+    </article>
+    <article class="card mod" id="m-par"style="order:8">
+      <button class="mod-head" id="h-par" aria-expanded="false" aria-controls="b-par" type="button">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v12M15.5 9.5c0-1-1.3-1.8-3.5-1.8S8.5 8.5 8.5 10s1 1.6 3.5 2 3.5 1 3.5 2.2-1.3 1.9-3.5 1.9-3.5-.7-3.5-1.8"/></svg></span>
+        <span class="t"><b>Participation</b><small>Part de ce qui est perçu devant être payée par l'usager.</small><br><span class="cur" id="cur-par"></span></span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="mod-body" id="b-par" hidden>
+        <div class="seg" id="par" role="group" aria-label="Participation financière"></div>
+      </div>
+    </article>
+    <article class="card mod" id="m-mon"style="order:2">
+      <button class="mod-head" id="h-mon" aria-expanded="false" aria-controls="b-mon" type="button">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M16 12.5h4"/><path d="M2 10h20"/><path d="M6 3v3M10 3v3M14 3v3"/></svg></span>
+        <span class="t"><b>Montant mensuel</b><small>Le montant de l'aide financière mensuelle par personne selon les tranches d'âge.</small><br><span class="cur" id="cur-mon"></span></span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="mod-body" id="b-mon" hidden>
+        <div class="seg" id="mon" role="group" aria-label="Montant mensuel"></div>
+        <p class="chint" id="mhint"></p>
+      </div>
+    </article>
+    <article class="card mod" id="m-prg" style="order:3">
+      <button class="mod-head" id="h-prg" aria-expanded="false" aria-controls="b-prg" type="button">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
+        <span class="t"><b>Progressivité de l'aide</b><small>La répartition du montant total d'un mois à l'autre.</small><br><span class="cur" id="cur-prg"></span></span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="mod-body" id="b-prg" hidden>
+        <div class="seg" id="prg" role="group" aria-label="Progressivité de l'aide"></div>
+        <p class="chint" id="pghint"></p>
+      </div>
+    </article>
+    <article class="card mod" id="m-pla"style="order:4">
+      <button class="mod-head" id="h-pla" aria-expanded="false" aria-controls="b-pla" type="button">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.5 8v6l-3-2v-4z"/></svg></span>
+        <span class="t"><b>Plafonnement</b><small>Le montant maximum mensuel perçu par famille.</small><br><span class="cur" id="cur-pla"></span></span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="mod-body" id="b-pla" hidden>
+        <div class="seg" id="pla" role="group" aria-label="Plafonnement"></div>
+        <p class="chint" id="phint"></p>
+      </div>
+    </article>
+    <article class="card mod" id="m-ann"style="order:7">
+      <button class="mod-head" id="h-ann" aria-expanded="false" aria-controls="b-ann" type="button">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <span class="t"><b>Activités annexes</b><small>La part du financement dédié aux Chèques Verts réorientée vers d'autres actions (repas partagés, ateliers...).</small><br><span class="cur" id="cur-ann"></span></span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="mod-body" id="b-ann" hidden>
+        <div class="seg" id="ann" role="group" aria-label="Activités annexes (accompagnement et convivialité)"></div>
+        <p class="chint" id="ahint"></p>
+      </div>
+    </article>
+    <article class="card mod" id="m-rec" style="order:5">
+      <button class="mod-head" id="h-rec" aria-expanded="false" aria-controls="b-rec" type="button">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg></span>
+        <span class="t"><b>Récupération des sommes restantes</b><small>Le sort des sommes non dépensées sur les comptes des personnes en fin d'expérimentation.</small><br><span class="cur" id="cur-rec"></span></span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="mod-body" id="b-rec" hidden>
+        <div class="seg" id="rec" role="group" aria-label="Récupération des sommes restantes"></div>
+        <p class="chint" id="rhint"></p>
+      </div>
+    </article>
+    <article class="card mod apart" id="m-flc">
+      <button class="mod-head" id="h-flc" aria-expanded="false" aria-controls="b-flc" type="button">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
+        <span class="t"><b>Fléchage des achats</b><span class="apart-tag">Sans effet sur le nombre de participants</span><small>Les produits ou points de vente vers lesquels les achats sont orientés.</small><br><span class="cur" id="cur-flc"></span></span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="mod-body" id="b-flc" hidden>
+        <div class="seg" id="flc" role="group" aria-label="Fléchage des achats"></div>
+        <p class="chint" id="fhint"></p>
+      </div>
+    </article>
+    <article class="card mod fmt" id="m-fmt">
+      <button class="mod-head" id="h-fmt" aria-expanded="false" aria-controls="b-fmt" type="button">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></span>
+        <span class="t"><b>Format de l'aide</b><span class="apart-tag">Sans effet sur le nombre de participants</span><small>Le support par lequel l'aide est versée et utilisée.</small><br><span class="cur" id="cur-fmt"></span></span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="mod-body" id="b-fmt" hidden>
+        <div class="seg" id="fmt" role="group" aria-label="Format de l'aide"></div>
+        <p class="chint" id="fmthint"></p>
+      </div>
+    </article>
+  </section>
+
+  <!-- Question d'animation + bandeau d'impact -->
+  <section class="talk">
+    <div class="card ask">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5c-1.6 0-3.1-.4-4.5-1.2L3 20l1.2-5A8.5 8.5 0 1 1 21 11.5z"/></svg>
+      <p id="quest">La première expérimentation et celles menées dans d'autres territoires le montrent : les transferts monétaires améliorent réellement l'accès à des produits de qualité, mais il y a un retour à la situation initiale après les 6 mois. Sachant que l'enveloppe allouée au projet est fixe, que devrions-nous prioriser : toucher le plus de personnes possible, ou privilégier un meilleur accompagnement ?</p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),
+ E=v=>Math.round(v).toLocaleString('fr-FR')+' €',
+ N=v=>Math.round(v).toLocaleString('fr-FR'),
+ P=v=>(v*100).toFixed(1).replace('.',',')+' %',
+ D=x=>x.toFixed(2).replace('.',',').replace(',00','')+' €';
+/* ==================================================================
+   MOTEUR DE CALCUL — copié tel quel du fichier d'origine.
+   Seule ajout : la part dédiée aux activités annexes (s.ann), prélevée
+   sur l'enveloppe avant le calcul des participants (1 action ≈ 300 €).
+   ================================================================== */
+const C={fin:136670,frais0:360*10,com:.05,bonus:.16,mois:.77*50+.13*35+.10*25,at:400,str:4,cap:30000};
+const AS=['Mon épicerie','Dir El Kheir','VRAC Seine Ouest','Nahda'];
+// Répartition retenue (fixe) : ordre des structures = AS (Mon épicerie, Dir El Kheir, VRAC Seine Ouest, Nahda).
+// 56 ateliers ; Nahda 6 000 €, VRAC 6 800 €, Mon épicerie et Dir El Kheir 4 800 € chacune ; denrées : Mon épicerie 27 000 €, Dir El Kheir 8 000 €.
+const FIX={nat:52,at:[4800,4800,6800,6000],me:27000,dek:8000};
+FIX.atT=FIX.at.reduce((x,y)=>x+y,0);FIX.deT=FIX.me+FIX.dek;
+const S={n:0,bon:.5,dur:6,par:0,mon:0,pla:Infinity,ann:0,rec:1,flc:0,fmt:0,prg:0,sh:[0,0,0]};
+const BASE={bon:.5,dur:6,par:0,mon:0,pla:Infinity,ann:0,rec:1,flc:0,fmt:0,prg:0};
+const opt={bon:[[0,'0 %'],[.25,'25 %'],[.5,'50 %']],dur:[[4,'4 mois'],[6,'6 mois'],[10,'10 mois']],par:[[0,'0 %'],[.1,'10 %'],[.15,'15 %'],[.2,'20 %']],mon:[[.2,'+ 20 %'],[.1,'+ 10 %'],[0,'Le même'],[-.1,'− 10 %'],[-.2,'− 20 %']],pla:[[250,'250 € max'],[200,'200 € max'],[150,'150 € max'],[100,'100 € max'],[Infinity,'Pas de plafonnement']],ann:[[0,'0 %'],[.05,'5 %'],[.10,'10 %'],[.15,'15 %'],[.20,'20 %']],rec:[[1,'Récupération par le CCAS'],[0,'Laisser dépenser']],prg:[[0,'Fixe'],[2,'Dégressif léger'],[3,'Dégressif modéré'],[4,'Dégressif marqué']],fmt:[[0,'Application (et physique si besoin)'],[1,'Physique (carte/papier)']],flc:[[0,'Fruits et légumes'],[1,'Produits de base (hors viande et poisson)'],[2,'Pas de fléchage (hors alcool)']]};
+/* Activités annexes : part du financement dédié aux Chèques Verts (l'enveloppe une fois
+   les ateliers et les achats de denrées déduits : 136 670 − 22 400 − 35 000 = 79 270 €)
+   réorientée vers l'accompagnement et la convivialité. 1 action (repas partagé, atelier,
+   sortie…) coûte environ 300 € ; le nombre d'actions est calculé sur la part choisie,
+   et ce montant est prélevé sur le budget Chèques Verts avant le calcul du nombre de
+   participants financés. */
+/* Dégressivité : la baisse démarre N mois avant la fin (4 mois si la durée est de 10 mois, sinon les
+   2 derniers mois) et s'accentue chaque mois, de façon linéaire, entre la 1re et la dernière baisse
+   (ex. léger sur 4 mois : − 10 %, − 13,3 %, − 16,7 %, − 20 %). Le total versé baisse, donc le coût par
+   participant aussi : cela fait gagner des participants. Facteur appliqué au montant crédité. */
+const DEG={2:[.1,.2],3:[.2,.4],4:[.4,.6]};
+function nDeg(d){return d>=10?4:Math.min(2,d)}
+function degRed(t,d){const g=DEG[t],n=nDeg(d),r=[];for(let j=0;j<n;j++)r.push(n<2?g[1]:g[0]+(g[1]-g[0])*j/(n-1));return r}
+function prgFactor(s){return DEG[s.prg]?1-degRed(s.prg,s.dur).reduce((x,y)=>x+y,0)/s.dur:1}
+const PRIX_ACTION=300;
+const DUREE_PROJET=10;
+/* Format de l'aide : « montant de base » (HT) du support. Application = 1 500 € HT, soit 1 800 € TTC avec
+   une TVA de 20 % : c'est exactement la part « application » des frais fixes d'origine (1 800 + 360 × 10),
+   donc le réglage de base ne change pas le calcul. Les autres formats modifient ce montant, qui est
+   déduit de l'enveloppe avant le calcul du nombre de participants. */
+const TVA=.2;
+const FMT_HT={0:1500,1:1500+67,2:3257.54};
+function frais(s){return C.frais0+FMT_HT[s.fmt]*(1+TVA)}
+/* Récupération des sommes restantes : réglage de base (1er volet) = les sommes non dépensées sont
+   récupérées et inscrivent de nouvelles personnes. Si les participants dépensent tout, chaque compte
+   « coûte » plus cher : le coût des sommes créditées est majoré de 1/(1−REC).
+   REC est calé pour que, aux réglages de base, la récupération représente 15 personnes
+   (≈ 7 % des sommes créditées). À ajuster ici si le chiffre de référence change. */
+const REC=.07;
+const BUD_CV=C.fin-FIX.atT-FIX.deT;
+function annActions(p){return p>0?Math.floor(p*BUD_CV/PRIX_ACTION):0}
+function annCost(p){return annActions(p)*PRIX_ACTION}
+/* Enveloppe MMPT fixe : le nombre de participants Chèques Verts n'est pas un réglage, il est calculé.
+   C'est le maximum finançable avec ce qui reste de l'enveloppe une fois les ateliers, les achats de denrées
+   et la part dédiée aux activités annexes déduits (frais fixes inclus). Le coût total ne peut donc jamais
+   dépasser le financement : pas de reste à charge. */
+/* Plafonnement du montant mensuel par compte : calibré sur la distribution exacte des montants
+   alloués lors de la première expérimentation (121 comptes, 339 personnes) — voir le tableau
+   users-search(2) vf.xlsx. Le plafond s'applique au montant mensuel crédité, après l'ajustement
+   (− 10 % / − 20 %) ; les comptes plafonnés libèrent du budget, ce qui augmente le nombre de
+   participants financés. */
+const DIST={c:[46,2,4,11,2,1,4,14,2,4,1,3,1,3,2,1,1,7,4,1,2,1,2,1,1],
+            m:[50,75,85,100,110,125,135,150,160,170,175,185,195,200,210,220,225,235,250,260,270,285,310,335,350]};
+DIST.tot=DIST.c.reduce((a,b)=>a+b,0);
+DIST.sum=DIST.c.reduce((a,x,i)=>a+x*DIST.m[i],0);
+function capFactor(k,pla){
+ if(pla===Infinity)return 1;
+ let s=0;DIST.c.forEach((c,i)=>{s+=c*Math.min(DIST.m[i]*k,pla)});
+ return s/(k*DIST.sum);
+}
+function cvUnit(s){
+ const k=1+s.mon,brut=C.mois*k*s.dur*(1+C.bonus*s.bon/.5)*capFactor(k,s.pla)*prgFactor(s)/(s.rec===0?1-REC:1);
+/* Le chargement des comptes n'est pas impacté par la TVA, seulement par la commission (5 %). */
+ return brut*(1-s.par)+brut*C.com;
+}
+function cvc(s){
+ const u=cvUnit(s),bud=C.fin-FIX.atT-FIX.deT-annCost(s.ann),n=Math.max(0,Math.floor((bud-frais(s))/u+1e-9));
+ return{cost:n>0?n*u+frais(s)+annCost(s.ann):annCost(s.ann),c:u,n,bud};
+}
+function projectCosts(){const q=cvc(S);return{cv:q.cost-annCost(S.ann),at:FIX.atT,de:FIX.deT,ann:annCost(S.ann),total:q.cost,q}}
+function atelierShares(){return FIX.at.map(x=>x/FIX.atT)}
+function associationCosts(p){return atelierShares().map((w,i)=>p.at*w+[FIX.me,FIX.dek,0,0][i])}
+function updateAutomaticAllocations(){
+ const p=projectCosts(),weights=[p.cv,p.at,p.de],total=weights.reduce((a,b)=>a+b,0);
+ S.sh=total>0?weights.map(v=>v/total):[0,0,0];
+}
+function model(){
+ /* Le financement ne peut pas financer au-delà du coût réel du projet :
+    il est mobilisé à hauteur du coût total (répartition proportionnelle),
+    et la différence reste non mobilisée (elle n'est pas répartie). */
+ const T=C.fin,p=projectCosts(),A=Math.min(T,p.total),[cv,a,d]=S.sh,share=atelierShares(),foodTotal=p.de;
+ const foodShares=foodTotal>0?[FIX.me/foodTotal,FIX.dek/foodTotal,0,0]:[0,0,0,0];
+ const asa=share.map(w=>A*a*w),asd=foodShares.map(w=>A*d*w);
+ const fin=A*cv,rac=Math.max(0,p.q.cost-fin),unit=p.q.c;
+ return{cv,a,d,fin,cost:p.q.cost,rac,unit,asa,asd,tot:cv+a+d,fa:A*a,fd:A*d,unused:Math.max(0,T-p.total),assocCost:associationCosts(p)};
+}
+/* ================= AFFICHAGE ATELIER (réécrit, n'affecte pas le calcul) ================= */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NV=new Map();
+function anim(el,val,fmt){
+ if(!el)return;
+ const from=NV.has(el)?NV.get(el):0;NV.set(el,val);
+ if(RM||from===val){el.textContent=fmt(val);return}
+ if(el._raf)cancelAnimationFrame(el._raf);
+ const t0=performance.now(),DUR=420;
+ const step=t=>{const p=Math.min(1,(t-t0)/DUR),e=1-Math.pow(1-p,3);
+  el.textContent=fmt(from+(val-from)*e);
+  if(p<1)el._raf=requestAnimationFrame(step)};
+ el._raf=requestAnimationFrame(step);
+}
+/* Libellés et textes d'animation (affichage uniquement) */
+const META={
+ bon:{q:'La bonification a été identifiée comme un levier décisif d\'achats de produits bio pour les participants. 30% des transactions ont été bonifiées. Pour autant, seul Biocoop y est éligible, et elle réduit le nombre potentiel de participants à l\'expérimentation. Faut-il conserver, réduire ou supprimer ? Y\'a-t-il d\'autres moyens d\'inciter à la consommation de produits bio ?',
+      act:o=>o[0]===0?'Supprimer le bonus bio':'Offrir '+Math.round(o[0]*100)+' % de bonus bio'},
+ dur:{q:'Vaut-il mieux aider moins de personnes plus longtemps, ou plus de personnes moins longtemps ? Comment préparer la sortie du dispositif ?',
+      act:o=>'Passer à '+o[1]+' de détention'},
+ par:{q:'La majorité des personnes orientées avait un reste à vivre journalier inférieur à 12 euros. Pour autant, demander une participation financière peut permettre d\'augmenter le nombre de participants, et passer d\'une logique de bénéficiaire à une logique d\'usager. Est-il envisageable de demander une participation financière aux participants ? Si oui, à quel niveau ? Est-ce qu\'elle peut dépendre du reste à vivre des participants ?',
+      act:o=>o[0]===0?'Ne pas demander de participation':'Demander '+o[1]+' de participation financière'},
+ mon:{q:'Le montant mensuel et les tranches d\'âge déterminés s\'appuyaient sur une estimation de l\'enveloppe nécessaire pour couvrir les besoins mensuels en fruits, légumes et légumineuses. Pourtant, 8% du total des sommes versées n\'a pas été dépensé. Faut-il conserver, réduire pour minimiser les pertes, ou augmenter pour faire face à l\'inflation ?',
+      act:o=>o[0]===0?'Garder le même montant mensuel':o[0]>0?'Augmenter le montant mensuel ('+o[1]+')':'Réduire le montant mensuel ('+o[1]+')'},
+ pla:{q:'Selon la composition familiale, les montants mensuels perçus pouvaient s\'avérer élevés (jusqu\'à 350 euros par mois). Instaurer un plafond permet d\'inscrire davantage de personnes, mais peut léser les familles nombreuses. Faut-il instaurer ? Si oui, quel montant ?',
+      act:o=>o[0]===Infinity?'Supprimer le plafonnement':'Plafonner à '+o[0]+' €'},
+ ann:{q:'Trois forums conviviaux à destination des participants ont été organisés en 2025 et 2026. Ces temps ont été remarqués pour leur capacité à créer des liens et  générer de la prise de confiance, mais leur espacement dans le temps n\'a pas permis d\'assurer un accompagnement suffisant. Faut-il dédier une partie de l\'enveloppe totale à l\'organisation d\'activités d\'accompagnement, ou rester sur 1 ou 2 évènement(s) ponctuel(s) ?',
+      act:o=>o[0]===0?'Ne pas financer d\'activités annexes':'Dédier '+Math.round(o[0]*100)+' % du financement aux activités annexes ('+annActions(o[0])+' actions, soit environ '+fmtParMois(annActions(o[0]))+' par mois)'}
+};
+const IL=[['Progressivité de l\'aide','prg'],['Récupération des sommes restantes','rec'],['Fléchage des achats','flc'],['Format de l\'aide','fmt'],['Bonification','bon'],['Durée de détention','dur'],['Participation financière','par'],['Montant mensuel','mon'],['Plafonnement','pla'],['Activités annexes','ann']];
+const INTRO_Q='La première expérimentation et celles menées dans d\'autres territoires le montrent : les transferts monétaires améliorent réellement l\'accès à des produits de qualité, mais il y a un retour à la situation initiale après les 6 mois. Sachant que l\'enveloppe allouée au projet est fixe, que devrions-nous prioriser : toucher le plus de personnes possible, ou privilégier un meilleur accompagnement ?';
+META.rec={q:'Lors de la première expérimentation, les sommes restantes sur les comptes ont été récupérées pour inscrire de nouvelles personnes. Faut-il continuer à les récupérer pour toucher plus de monde, quitte à générer des incompréhensions, ou laisser les participants  dépenser ?',
+ act:o=>o[0]?'Récupérer les sommes restantes pour inscrire de nouvelles personnes':'Laisser les participants tout dépenser (sans récupération)'};
+META.flc={q:'Les achats ont jusqu\'ici été fléchés sur les fruits et légumes. Faut-il élargir aux produits de base (œufs, produits laitiers…) hors viandes et poissons, ou ne plus flécher du tout (hors boissons alcoolisées) ? Le fléchage ne change pas le nombre de participants, mais il change ce que les chèques permettent d\'acheter et la liberté de choix laissée aux ménages.',
+ act:o=>o[0]===0?'Flécher les achats sur les fruits et légumes':o[0]===1?'Flécher les achats sur les produits de base (œufs, produits laitiers…), hors viandes et poissons':'Ne pas flécher les achats (hors boissons alcoolisées)'};
+META.fmt={q:'Jusqu\'ici, l\'aide était versée via une application. Une carte ou un support papier coûte plus cher et est plus contraignant en terme de gestion, mais peut faciliter l\'accès des personnes éloignées du numérique. Quel format privilégier ?',
+ act:o=>o[0]===0?'Garder l\'application':o[0]===1?'Passer à un format hybride (application et carte/papier)':'Passer à la carte/papier'};
+META.prg={q:'La première expérimentation a montré que l\'arrêt du versement de l\'aide financière pouvait être mal vécue et abrupte. Faut-il verser la même somme chaque mois, ou la réduire progressivement en fin de période (2 derniers mois si 6 mois, 4 si 10 mois) pour faciliter la sortie du dispositif ? La baisse porte sur les 2 derniers mois (les 4 derniers pour une détention de 10 mois).',
+ act:o=>o[0]===0?'Verser un montant fixe chaque mois':'Baisser le montant de '+Math.round(DEG[o[0]][0]*100)+' % à '+Math.round(DEG[o[0]][1]*100)+' % en fin de période (dégressif)'};
+/* Construction des boutons de modalités (mêmes valeurs que opt : aucune valeur ajoutée ni retirée) */
+const pills={};
+function fmtParMois(n){return Math.round(n/DUREE_PROJET)}
+function annLabel(o){return o[1]}
+function buildSegs(){
+ IL.forEach(([,key])=>{
+  const el=$(key);el.innerHTML='';pills[key]=[];
+  opt[key].forEach(o=>{
+   const b=document.createElement('button');
+   b.type='button';b.className='opt';b.setAttribute('aria-pressed','false');
+   const l=document.createElement('span');l.className='opt-l';
+   if(o[0]===Infinity) l.textContent='Aucun';
+else if(key==='ann'){
+  const n=Math.round(annActions(o[0])/DUREE_PROJET);
+  l.innerHTML=o[0]===0
+    ? '0 %<small class="ann-detail">(aucune action)</small>'
+    : o[1]+'<small class="ann-detail">(≈ '+n+' action'+(n===1?'':'s')+' par mois)</small>';
+}else if(key==='fmt'){l.textContent=o[1];}else if(key==='prg'&&DEG[o[0]]){l.innerHTML=o[1]+'<small class="ann-detail deg-detail">(de − '+Math.round(DEG[o[0]][0]*100)+' % à − '+Math.round(DEG[o[0]][1]*100)+' %)</small>';}else if(key==='rec'){l.innerHTML=o[1]+'';}else l.textContent=o[1];
+   const badge=document.createElement('span');badge.className='opt-b eq';
+   b.appendChild(l);b.appendChild(badge);
+   b.onclick=()=>choose(key,o);
+   el.appendChild(b);
+   pills[key].push({btn:b,val:o[0],badge:badge});
+  });
+ });
+}
+/* Accordéon : une seule carte modalité ouverte à la fois */
+const MODT={bon:'Bonification',dur:'Durée de détention',par:'Participation financière',mon:'Montant mensuel',pla:'Plafonnement',ann:'Activités annexes',rec:'Récupération des sommes restantes',flc:'Fléchage des achats',fmt:'Format de l\'aide',prg:'Progressivité de l\'aide'};
+let openKey=null;
+function setExpanded(key){
+ openKey=key;
+ IL.forEach(([,k])=>{
+  const card=$('m-'+k),body=$('b-'+k),head=$('h-'+k);
+  const on=k===key;
+  card.classList.toggle('open',on);
+  body.hidden=!on;
+  head.setAttribute('aria-expanded',on?'true':'false');
+ });
+ $('mods').classList.toggle('expanded',!!key);
+ if(key){
+  $('quest').textContent=META[key].q;
+  setMsg(MODT[key]+' : testez une option, le compteur réagit tout de suite.');
+ }else{
+  $('quest').textContent=INTRO_Q;
+ }
+}
+IL.forEach(([,k])=>{$('h-'+k).onclick=()=>setExpanded(openKey===k?null:k)});
+if(document.addEventListener)document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openKey)setExpanded(null)});
+/* Effets visuels discrets */
+function pop(el){if(RM||!el)return;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+function popClass(el,cls){if(RM||!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+function setMsg(text){
+  const q=LAST;
+ $('live').textContent=N(q.n)+' participants financés. '+text;
+}
+/* Moteur d'affichage */
+let LAST=null;
+function run(){
+ const q=cvc(S);S.n=q.n;LAST=q;
+  // Compteur héros
+ anim($('cN'),q.n,N);
+ // Chaque option : effet sur le nombre de participants (calcul identique à l'outil d'origine)
+ IL.forEach(([,key])=>{
+  pills[key].forEach(p=>{
+   const isCur=S[key]===p.val;
+   const n=cvc(Object.assign({},S,{[key]:p.val})).n,delta=n-q.n;
+   p.btn.classList.toggle('on',isCur);
+   p.btn.setAttribute('aria-pressed',isCur?'true':'false');
+   p.badge.className='opt-b '+(isCur?'cur':delta>0?'up':delta<0?'down':'eq');
+   p.badge.textContent=isCur?'● réglage actuel':delta>0?'▲ gagne '+delta+(delta>1?' personnes':' personne'):delta<0?'▼ perd '+Math.abs(delta)+(Math.abs(delta)>1?' personnes':' personne'):(key==='flc'||key==='prg'?'sans effet sur le nombre':'= pareil');
+  });
+ });
+ // Indice des montants mensuels (formules inchangées)
+ $('mhint').textContent=(S.mon?(S.mon>0?'+ ':'− ')+Math.abs(Math.round(S.mon*100))+' % : ':'Le même : ')+D(25*(1+S.mon))+' (1-6 ans) · '+D(35*(1+S.mon))+' (7-10 ans) · '+D(50*(1+S.mon))+' (+11 ans)';
+ // Indice de dégressivité (exemple : personne seule, +11 ans)
+ {const d=S.dur,m=50*(1+S.mon),mk=Math.min(m,S.pla),
+  L=t=>{const r=DEG[t]?degRed(t,d):[],a=[];for(let i=0;i<d;i++){const k=i-(d-r.length);a.push(Math.round(mk*(k>=0?1-r[k]:1)));}
+   const tot=a.reduce((x,y)=>x+y,0);return a.join(' · ')+' € = '+tot+' €';};
+  $('pghint').innerHTML='Exemple pour une personne seule (+11 ans), sur '+d+' mois, avec le réglage « '+opt.prg.find(x=>x[0]===S.prg)[1]+' » :<br>'+L(S.prg);}
+ // Réglage actuel affiché sur chaque carte
+ IL.forEach(([,k])=>{
+  const cur=opt[k].find(x=>x[0]===S[k]);
+  let txt='Actuel : '+(cur[0]===Infinity?'Aucun':k==='ann'?annLabel(cur):cur[1]);
+  $('cur-'+k).textContent=txt;
+  $('cur-'+k).classList.toggle('base',S[k]===BASE[k]);
+ });
+ return q;
+}
+function choose(key,o){
+ if(S[key]===o[0])return;
+ const before=LAST?LAST.n:cvc(S).n;
+ S[key]=o[0];
+ run();
+ const delta=LAST.n-before;
+ let t;
+ if(delta>0)t=META[key].act(o)+' : place pour '+delta+' participant'+(delta>1?'s':'')+' de plus.';
+ else if(delta<0)t=META[key].act(o)+' : '+Math.abs(delta)+' participant'+(Math.abs(delta)>1?'s':'')+' financé'+(Math.abs(delta)>1?'s':'')+' de moins.';
+ else t=META[key].act(o)+' : le nombre de participants ne change pas.';
+ setMsg(t);
+ $('quest').textContent=META[key].q;
+ popClass($('cN').parentNode,'bump');
+}
+/* Boutons globaux */
+$('reset').onclick=()=>{
+ S.bon=.5;S.dur=6;S.par=0;S.mon=0;S.pla=Infinity;S.ann=0;S.rec=1;S.flc=0;S.fmt=0;S.prg=0;
+ run();
+ setExpanded(null);
+ setMsg('Réglages de départ rétablis : '+N(LAST.n)+' participants financés. L\'enveloppe, elle, ne bouge pas.');
+};
+const TH=['','light','dark'],TN=['Auto','Clair','Sombre'];let ti=0;
+$('theme').onclick=()=>{ti=(ti+1)%3;document.documentElement.setAttribute('data-theme',TH[ti]);$('theme').textContent=TN[ti]};
+/* Démarrage */
+buildSegs();
+$('phint').textContent='';
+$('fmthint').textContent='';
+$('rhint').textContent='';
+$('fhint').textContent='';
+$('ahint').textContent='Une action est estimée à environ 300 € et le nombre d\'actions est réparti sur les '+DUREE_PROJET+' mois du projet.';
+run();
+setMsg('Réglages de départ : '+N(LAST.n)+' participants financés. Ouvrez une modalité ci-dessus pour tester d\'autres choix.');
+})();
+</script>
+</body>
+</html>
