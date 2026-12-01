@@ -256,12 +256,12 @@ button:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 60%,transpare
     </article>
     <article class="card mod" id="m-prg" style="order:3">
       <button class="mod-head" id="h-prg" aria-expanded="false" aria-controls="b-prg" type="button">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
-        <span class="t"><b>Progressivité de l'aide</b><small>La répartition du montant total d'un mois à l'autre.</small><br><span class="cur" id="cur-prg"></span></span>
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></span>
+        <span class="t"><b>Dégressivité de l'aide</b><small>La répartition du montant total d'un mois à l'autre.</small><br><span class="cur" id="cur-prg"></span></span>
         <span class="chev" aria-hidden="true">▾</span>
       </button>
       <div class="mod-body" id="b-prg" hidden>
-        <div class="seg" id="prg" role="group" aria-label="Progressivité de l'aide"></div>
+        <div class="seg" id="prg" role="group" aria-label="Dégressivité de l'aide"></div>
         <p class="chint" id="pghint"></p>
       </div>
     </article>
@@ -354,7 +354,7 @@ FIX.atT=FIX.at.reduce((x,y)=>x+y,0);FIX.deT=FIX.me+FIX.dek;
 const S={n:0,bon:.5,dur:6,par:0,mon:0,pla:Infinity,ann:0,rec:1,flc:0,fmt:0,prg:0,sh:[0,0,0]};
 const BASE={bon:.5,dur:6,par:0,mon:0,pla:Infinity,ann:0,rec:1,flc:0,fmt:0,prg:0};
   const MODELE={bon:.5,dur:6,par:0,mon:.1,pla:250,ann:0,rec:1,flc:1,fmt:0,prg:0};
-const ATRANCHER={dur:true};
+const ATRANCHER={dur:true,prg:true};;
 let PEND=Object.assign({},ATRANCHER);
 Object.assign(S,MODELE);
 const opt={bon:[[0,'0 %'],[.25,'25 %'],[.5,'50 %']],dur:[[4,'4 mois'],[6,'6 mois'],[10,'10 mois']],par:[[0,'0 %'],[.1,'10 %'],[.15,'15 %'],[.2,'20 %']],mon:[[.2,'+ 20 %'],[.1,'+ 10 %'],[0,'Le même'],[-.1,'− 10 %'],[-.2,'− 20 %']],pla:[[250,'250 € max'],[200,'200 € max'],[150,'150 € max'],[100,'100 € max'],[Infinity,'Pas de plafonnement']],ann:[[0,'0 %'],[.05,'5 %'],[.10,'10 %'],[.15,'15 %'],[.20,'20 %']],rec:[[1,'Récupération par le CCAS'],[0,'Laisser dépenser']],prg:[[0,'Fixe'],[2,'Dégressif léger'],[3,'Dégressif modéré'],[4,'Dégressif marqué']],fmt:[[0,'Application (et physique si besoin)'],[1,'Physique (carte/papier)']],flc:[[0,'Fruits et légumes'],[1,'Produits de base (hors viande et poisson)'],[2,'Pas de fléchage (hors alcool)']]};
@@ -463,7 +463,7 @@ const META={
  ann:{q:'Trois forums conviviaux à destination des participants ont été organisés en 2025 et 2026. Ces temps ont été remarqués pour leur capacité à créer des liens et  générer de la prise de confiance, mais leur espacement dans le temps n\'a pas permis d\'assurer un accompagnement suffisant. Faut-il dédier une partie de l\'enveloppe totale à l\'organisation d\'activités d\'accompagnement, ou rester sur 1 ou 2 évènement(s) ponctuel(s) ?',
       act:o=>o[0]===0?'Ne pas financer d\'activités annexes':'Dédier '+Math.round(o[0]*100)+' % du financement aux activités annexes ('+annActions(o[0])+' actions, soit environ '+fmtParMois(annActions(o[0]))+' par mois)'}
 };
-const IL=[['Progressivité de l\'aide','prg'],['Récupération des sommes restantes','rec'],['Fléchage des achats','flc'],['Format de l\'aide','fmt'],['Bonification','bon'],['Durée de détention','dur'],['Participation financière','par'],['Montant mensuel','mon'],['Plafonnement','pla'],['Activités annexes','ann']];
+const IL=[['Dégressivité de l\'aide','prg'],['Récupération des sommes restantes','rec'],['Fléchage des achats','flc'],['Format de l\'aide','fmt'],['Bonification','bon'],['Durée de détention','dur'],['Participation financière','par'],['Montant mensuel','mon'],['Plafonnement','pla'],['Activités annexes','ann']];
 const INTRO_Q='La première expérimentation et celles menées dans d\'autres territoires le montrent : les transferts monétaires améliorent réellement l\'accès à des produits de qualité, mais il y a un retour à la situation initiale après les 6 mois. Sachant que l\'enveloppe allouée au projet est fixe, que devrions-nous prioriser : toucher le plus de personnes possible, ou privilégier un meilleur accompagnement ?';
 META.rec={q:'Lors de la première expérimentation, les sommes restantes sur les comptes ont été récupérées pour inscrire de nouvelles personnes. Faut-il continuer à les récupérer pour toucher plus de monde, quitte à générer des incompréhensions, ou laisser les participants  dépenser ?',
  act:o=>o[0]?'Récupérer les sommes restantes pour inscrire de nouvelles personnes':'Laisser les participants tout dépenser (sans récupération)'};
@@ -500,7 +500,7 @@ else if(key==='ann'){
  });
 }
 /* Accordéon : une seule carte modalité ouverte à la fois */
-const MODT={bon:'Bonification',dur:'Durée de détention',par:'Participation financière',mon:'Montant mensuel',pla:'Plafonnement',ann:'Activités annexes',rec:'Récupération des sommes restantes',flc:'Fléchage des achats',fmt:'Format de l\'aide',prg:'Progressivité de l\'aide'};
+const MODT={bon:'Bonification',dur:'Durée de détention',par:'Participation financière',mon:'Montant mensuel',pla:'Plafonnement',ann:'Activités annexes',rec:'Récupération des sommes restantes',flc:'Fléchage des achats',fmt:'Format de l\'aide',prg:'Dégressivité de l\'aide'};
 let openKey=null;
 function setExpanded(key){
  openKey=key;
@@ -562,12 +562,12 @@ $('cur-'+k).classList.toggle('base',S[k]===BASE[k]);
 $('m-'+k).classList.toggle('pending',!!PEND[k]);;
  });
   // Boutons du haut : actifs tant que les réglages correspondent au modèle type / aux modalités de base
-const same=P=>Object.keys(P).every(k=>S[k]===P[k]);
-[['modele',MODELE],['reset',BASE]].forEach(([id,P])=>{const on=same(P);$(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',on?'true':'false')});
+const same=(P,skip)=>Object.keys(P).every(k=>(skip&&skip[k])||S[k]===P[k]);
+[['modele',MODELE,ATRANCHER],['reset',BASE]].forEach(([id,P,skip])=>{const on=same(P,skip);$(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',on?'true':'false')});
  return q;
 }
 function choose(key,o){
- if(S[key]===o[0])return;
+ if(S[key]===o[0]){if(PEND[key]){delete PEND[key];run();}return;}
  const before=LAST?LAST.n:cvc(S).n;
  S[key]=o[0];delete PEND[key];;
  run();
@@ -585,7 +585,7 @@ function choose(key,o){
  Object.assign(S,MODELE);PEND=Object.assign({},ATRANCHER);
  run();
  setExpanded(null);
- setMsg('Modèle type appliqué : '+N(LAST.n)+' participants financés. La durée de détention reste à trancher.');
+ setMsg('Modèle type appliqué : '+N(LAST.n)+' participants financés. La durée de détention et la dégressivité reste à trancher.');
 };
 $('reset').onclick=()=>{
  S.bon=.5;S.dur=6;S.par=0;S.mon=0;S.pla=Infinity;S.ann=0;S.rec=1;S.flc=0;S.fmt=0;S.prg=0;PEND={};
