@@ -141,8 +141,7 @@ button:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 60%,transpare
   font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:break-word}
 /* Réglage de base = beige/crème ; réglage modifié = vert (par défaut) */
 .cur.base{color:var(--tx);background:color-mix(in srgb,var(--at) 16%,var(--bg))}
-.cur.pending{color:var(--tx);background:color-mix(in srgb,var(--warn) 20%,var(--bg));box-shadow:0 0 0 1.5px var(--warn) inset}
-.chev{flex:none;font-size:clamp(16px,2.4vh,22px);color:var(--mut);transition:transform .25s ease}
+.card.pending{background:color-mix(in srgb,var(--warn) 14%,var(--card));border-color:color-mix(in srgb,var(--warn) 60%,transparent)}.chev{flex:none;font-size:clamp(16px,2.4vh,22px);color:var(--mut);transition:transform .25s ease}
 .mod-head:hover .chev{color:var(--acS)}
 .mod.open .chev{transform:rotate(180deg)}
 .mod-body{display:flex;flex-direction:column;gap:clamp(8px,1.2vh,12px)}
@@ -560,7 +559,7 @@ function run(){
   if(PEND[k])txt+=' · à trancher';
 $('cur-'+k).textContent=txt;
 $('cur-'+k).classList.toggle('base',S[k]===BASE[k]);
-$('cur-'+k).classList.toggle('pending',!!PEND[k]);
+$('m-'+k).classList.toggle('pending',!!PEND[k]);;
  });
   // Boutons du haut : actifs tant que les réglages correspondent au modèle type / aux modalités de base
 const same=P=>Object.keys(P).every(k=>S[k]===P[k]);
