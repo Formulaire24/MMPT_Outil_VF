@@ -75,7 +75,7 @@ button:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 60%,transpare
   font-size:clamp(13px,1.7vh,15px);padding:10px 18px;border-radius:99px;
   transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
 .tbtn:hover{border-color:var(--ac);color:var(--acS);background:var(--ac2);transform:translateY(-1px);box-shadow:var(--shadow-s)}
-
+.tbtn.on,.tbtn.on:hover{background:var(--ac);border-color:var(--ac);color:var(--onfg)}
 /* ============ SCÈNE ============ */
 .scene{max-width:1760px;margin:0 auto;width:100%;flex:1;display:flex;flex-direction:column;
   gap:var(--sp);padding:clamp(12px,2vh,24px) clamp(14px,2vw,28px)}
@@ -141,6 +141,7 @@ button:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 60%,transpare
   font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:break-word}
 /* Réglage de base = beige/crème ; réglage modifié = vert (par défaut) */
 .cur.base{color:var(--tx);background:color-mix(in srgb,var(--at) 16%,var(--bg))}
+.cur.pending{color:var(--tx);background:color-mix(in srgb,var(--warn) 20%,var(--bg));box-shadow:0 0 0 1.5px var(--warn) inset}
 .chev{flex:none;font-size:clamp(16px,2.4vh,22px);color:var(--mut);transition:transform .25s ease}
 .mod-head:hover .chev{color:var(--acS)}
 .mod.open .chev{transform:rotate(180deg)}
@@ -193,6 +194,7 @@ button:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 60%,transpare
     <div><b>Groupe-Projet Chèques Verts 2ème volet · Réflexion sur les modalités</b><small>Alliance nanterrienne pour une alimentation durable, choisie et de qualité</small></div>
   </div>
   <div class="top-k">
+    <button class="tbtn" id="modele" type="button">★ Modalités choisies le 30/11</button>
     <button class="tbtn" id="reset" type="button">↺ Modalités de base (1er volet)</button>
     <button class="tbtn" id="theme" aria-label="Changer de thème">Auto</button>
   </div>
@@ -352,6 +354,10 @@ const FIX={nat:52,at:[4800,4800,6800,6000],me:27000,dek:8000};
 FIX.atT=FIX.at.reduce((x,y)=>x+y,0);FIX.deT=FIX.me+FIX.dek;
 const S={n:0,bon:.5,dur:6,par:0,mon:0,pla:Infinity,ann:0,rec:1,flc:0,fmt:0,prg:0,sh:[0,0,0]};
 const BASE={bon:.5,dur:6,par:0,mon:0,pla:Infinity,ann:0,rec:1,flc:0,fmt:0,prg:0};
+  const MODELE={bon:.5,dur:6,par:0,mon:.1,pla:250,ann:0,rec:1,flc:1,fmt:0,prg:0};
+const ATRANCHER={dur:true};
+let PEND=Object.assign({},ATRANCHER);
+Object.assign(S,MODELE);
 const opt={bon:[[0,'0 %'],[.25,'25 %'],[.5,'50 %']],dur:[[4,'4 mois'],[6,'6 mois'],[10,'10 mois']],par:[[0,'0 %'],[.1,'10 %'],[.15,'15 %'],[.2,'20 %']],mon:[[.2,'+ 20 %'],[.1,'+ 10 %'],[0,'Le même'],[-.1,'− 10 %'],[-.2,'− 20 %']],pla:[[250,'250 € max'],[200,'200 € max'],[150,'150 € max'],[100,'100 € max'],[Infinity,'Pas de plafonnement']],ann:[[0,'0 %'],[.05,'5 %'],[.10,'10 %'],[.15,'15 %'],[.20,'20 %']],rec:[[1,'Récupération par le CCAS'],[0,'Laisser dépenser']],prg:[[0,'Fixe'],[2,'Dégressif léger'],[3,'Dégressif modéré'],[4,'Dégressif marqué']],fmt:[[0,'Application (et physique si besoin)'],[1,'Physique (carte/papier)']],flc:[[0,'Fruits et légumes'],[1,'Produits de base (hors viande et poisson)'],[2,'Pas de fléchage (hors alcool)']]};
 /* Activités annexes : part du financement dédié aux Chèques Verts (l'enveloppe une fois
    les ateliers et les achats de denrées déduits : 136 670 − 22 400 − 35 000 = 79 270 €)
@@ -551,15 +557,20 @@ function run(){
  IL.forEach(([,k])=>{
   const cur=opt[k].find(x=>x[0]===S[k]);
   let txt='Actuel : '+(cur[0]===Infinity?'Aucun':k==='ann'?annLabel(cur):cur[1]);
-  $('cur-'+k).textContent=txt;
-  $('cur-'+k).classList.toggle('base',S[k]===BASE[k]);
+  if(PEND[k])txt+=' · à trancher';
+$('cur-'+k).textContent=txt;
+$('cur-'+k).classList.toggle('base',S[k]===BASE[k]);
+$('cur-'+k).classList.toggle('pending',!!PEND[k]);
  });
+  // Boutons du haut : actifs tant que les réglages correspondent au modèle type / aux modalités de base
+const same=P=>Object.keys(P).every(k=>S[k]===P[k]);
+[['modele',MODELE],['reset',BASE]].forEach(([id,P])=>{const on=same(P);$(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',on?'true':'false')});
  return q;
 }
 function choose(key,o){
  if(S[key]===o[0])return;
  const before=LAST?LAST.n:cvc(S).n;
- S[key]=o[0];
+ S[key]=o[0];delete PEND[key];;
  run();
  const delta=LAST.n-before;
  let t;
@@ -571,8 +582,14 @@ function choose(key,o){
  popClass($('cN').parentNode,'bump');
 }
 /* Boutons globaux */
+  $('modele').onclick=()=>{
+ Object.assign(S,MODELE);PEND=Object.assign({},ATRANCHER);
+ run();
+ setExpanded(null);
+ setMsg('Modèle type appliqué : '+N(LAST.n)+' participants financés. La durée de détention reste à trancher.');
+};
 $('reset').onclick=()=>{
- S.bon=.5;S.dur=6;S.par=0;S.mon=0;S.pla=Infinity;S.ann=0;S.rec=1;S.flc=0;S.fmt=0;S.prg=0;
+ S.bon=.5;S.dur=6;S.par=0;S.mon=0;S.pla=Infinity;S.ann=0;S.rec=1;S.flc=0;S.fmt=0;S.prg=0;PEND={};
  run();
  setExpanded(null);
  setMsg('Réglages de départ rétablis : '+N(LAST.n)+' participants financés. L\'enveloppe, elle, ne bouge pas.');
