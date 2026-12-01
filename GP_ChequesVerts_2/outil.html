@@ -176,6 +176,14 @@ button:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 60%,transpare
 .opt-b.down{color:var(--warn);background:var(--down-bg)}
 .opt-b.eq{color:var(--mut);background:color-mix(in srgb,var(--tx) 6%,transparent)}
 .opt.on .opt-b{color:inherit;background:transparent;opacity:.9}
+.note{margin-top:4px;border-left:3px solid var(--at);border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--at) 11%,var(--bg));padding:8px 12px}
+.note summary{cursor:pointer;list-style:none;font-weight:700;font-size:clamp(11.5px,1.55vh,14px);color:var(--tx)}
+.note summary::-webkit-details-marker{display:none}
+.note summary::before{content:"ⓘ  "}
+.note summary::after{content:"▾";float:right;color:var(--mut)}
+.note[open] summary::after{content:"▴"}
+.note[open] summary{margin-bottom:6px}
+.note p{margin:0;font-style:italic;font-size:clamp(11.5px,1.55vh,14px);line-height:1.45;color:var(--tx)}
 .chint{margin:0;font-size:clamp(11.5px,1.55vh,14px);color:var(--mut);line-height:1.4;
   padding-left:10px;border-left:3px solid var(--bd2)}
 
@@ -596,7 +604,17 @@ $('reset').onclick=()=>{
 const TH=['','light','dark'],TN=['Auto','Clair','Sombre'];let ti=0;
 $('theme').onclick=()=>{ti=(ti+1)%3;document.documentElement.setAttribute('data-theme',TH[ti]);$('theme').textContent=TN[ti]};
 /* Démarrage */
-buildSegs();
+const NOTES={
+ flc:`Le fléchage est un outil pour questionner les habitudes alimentaires. Il peut avoir un impact concret pour le public jeunes notamment.`,
+ fmt:`Le format de l'application a généré des inquiétudes au début de la première expérimentation, mais elle s'est avérée relativement simple à l'usage.`,
+ dur:`Ce facteur dépend particulièrement du public ciblé et des objectifs de l'expérimentation. Rendre le montant mensuel dégressif peut permettre de faciliter la sortie.`,
+ mon:`Il est remarqué que l'aide peut relativement défavoriser les personnes seules ; en famille, les achats sont partagés et reviennent donc relativement moins chers. La décision doit également tenir compte du choix en termes de fléchage des achats.`,
+ bon:`La bonification s'inscrit dans les orientations du programme Mieux Manger Pour Tous.`,
+ ann:`De nombreux ateliers en lien avec l'alimentation sont déjà proposés sur la ville, dont certains financés par le programme Mieux Manger Pour Tous. Il est préférable de s'appuyer sur l'existant, en favorisant la mutualisation des animations et en adaptant la communication voire le contenu.`,
+ par:`Demander une participation peut exclure une partie du public du dispositif.`
+};
+Object.keys(NOTES).forEach(k=>{const b=$('b-'+k);if(!b)return;const d=document.createElement('details'),sm=document.createElement('summary'),p=document.createElement('p');d.className='note';sm.textContent='Remarque du 30/11';p.textContent=NOTES[k];d.append(sm,p);b.append(d)});
+  buildSegs();
 $('phint').textContent='';
 $('fmthint').textContent='';
 $('rhint').textContent='';
